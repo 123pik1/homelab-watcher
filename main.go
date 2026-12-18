@@ -4,9 +4,8 @@ import (
 	"fmt"
 	"net/http"
 	"os"
-	"sync"
-
 	"rsc.io/quote"
+	"sync"
 )
 
 func main() {

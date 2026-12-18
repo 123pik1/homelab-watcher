@@ -1,6 +1,7 @@
 package main
 
 import (
+	"gopkg.in/yaml.v3"
 	"os"
 )
 
@@ -9,13 +10,18 @@ type allEndpoints struct {
 }
 
 func loadEndpoints(path string) ([]endpoint, error) {
-	bytes, error := os.ReadFile(path)
+	bytes, err := os.ReadFile(path)
 
-	if error != nil {
-		return nil, error
+	if err != nil {
+		return nil, err
 	}
-	// Close when function ends - via return or panic
-	defer file.Close()
+	var endpoints allEndpoints
 
-	return nil, nil
+	err = yaml.Unmarshal(bytes, &endpoints)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return endpoints.Endpoints, nil
 }
