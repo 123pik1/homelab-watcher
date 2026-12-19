@@ -4,30 +4,34 @@ import (
 	"fmt"
 	"net/http"
 	"os"
-	"rsc.io/quote"
 	"sync"
 )
 
 func main() {
-	fmt.Print(quote.Go())
 
 	file := getFileName(os.Args)
 
-	endpoints, error := loadEndpoints(file)
+	endpoints, err := loadEndpoints(file)
 
-	if error == nil {
+	if err != nil {
+		fmt.Print("Error reading the file: " + file + "\n")
 		return
 	}
 
 	var client http.Client
+
+	resultChannel := make(chan checkResult, len(endpoints))
 
 	var waiter sync.WaitGroup
 
 	for _, e := range endpoints {
 		waiter.Add(1)
 		// There will be called of checker function
+		fmt.Print(e.Name + "\n")
+		go checkURL(e, &client, &waiter, resultChannel)
 	}
 	waiter.Wait()
+	close(resultChannel)
 }
 
 // Get file name from which read the instances to check

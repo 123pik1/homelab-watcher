@@ -1,0 +1,5 @@
+endpoints:
+  - name: gitea
+    url: https://git.123pik1.ovh/
+    status: 200
+    timeout: 500ms

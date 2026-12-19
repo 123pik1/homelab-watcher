@@ -1,7 +1,6 @@
 package main
 
 import (
-	"net/http"
 	"time"
 )
 
@@ -10,11 +9,6 @@ type endpoint struct {
 	ItemURL    string        `yaml: "url"`
 	WantStatus int           `yaml:"want_status"`
 	Timeout    time.Duration `yaml:"timeout"`
-}
-
-func (e endpoint) request(http *http.Client) int {
-
-	return 0
 }
 
 func (e endpoint) validateStatus(status int) bool {
