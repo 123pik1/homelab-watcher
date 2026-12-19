@@ -11,13 +11,14 @@ type checkResult struct {
 	name       string
 	failed     bool
 	statusCode int
+	wantStatus int
 	time       time.Duration
 	err        error
 }
 
 func checkURL(endpnt endpoint, client *http.Client, waiter *sync.WaitGroup, results chan<- checkResult) {
 	defer waiter.Done()
-	result := checkResult{name: endpnt.Name, failed: true, statusCode: 0, time: 0, err: nil}
+	result := checkResult{name: endpnt.Name, failed: true, statusCode: 0, time: 0, err: nil, wantStatus: endpnt.WantStatus}
 
 	ctx, cancel := context.WithTimeout(context.Background(), endpnt.Timeout)
 	defer cancel()
@@ -36,16 +37,12 @@ func checkURL(endpnt endpoint, client *http.Client, waiter *sync.WaitGroup, resu
 	result.time = duration
 
 	if err != nil {
-		defer resp.Body.Close()
-		result.err = err
-		results <- result
-	}
-
-	if err != nil {
 		result.err = err
 		results <- result
 		return
 	}
+
+	defer resp.Body.Close()
 
 	result.failed = !endpnt.validateStatus(resp.StatusCode)
 	result.statusCode = resp.StatusCode

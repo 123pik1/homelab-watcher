@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"strconv"
 	"sync"
 )
 
@@ -26,12 +27,32 @@ func main() {
 
 	for _, e := range endpoints {
 		waiter.Add(1)
+		fmt.Print(e.Name + "\n" + e.ItemURL + "\n" + strconv.Itoa(e.WantStatus) + "\n")
 		// There will be called of checker function
-		fmt.Print(e.Name + "\n")
 		go checkURL(e, &client, &waiter, resultChannel)
 	}
 	waiter.Wait()
 	close(resultChannel)
+
+	var report string
+
+	for res := range resultChannel {
+		report += "#" + res.name + "\n"
+		if res.failed {
+			report += "**ERROR** \n"
+			if res.err != nil {
+				report += "with text " + res.err.Error() + "\n"
+			}
+		} else {
+			report += "**SUCCEDED** "
+		}
+		report += "Got " + strconv.Itoa(res.statusCode) + " for wanted " + strconv.Itoa(res.wantStatus) + "\n"
+
+		report += "in time of " + res.time.String()
+
+		report += "\n"
+	}
+	fmt.Print(report)
 }
 
 // Get file name from which read the instances to check
