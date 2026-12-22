@@ -67,7 +67,7 @@ func getFileName(args []string) string {
 	if len(args) > 1 {
 		return args[1]
 	}
-	return os.Getenv("FILE_NAME")
+	return os.Getenv("CONFIG_FILE_NAME")
 }
 
 func getDcWebHook(args []string) string {
