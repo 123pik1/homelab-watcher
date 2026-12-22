@@ -6,6 +6,7 @@ import (
 	"os"
 	"strconv"
 	"sync"
+	"time"
 )
 
 func main() {
@@ -38,11 +39,28 @@ func main() {
 	}
 	waiter.Wait()
 	close(resultChannel)
+	report := makeReport(resultChannel)
+	sendReport(report, &client)
+}
 
+func getTimer() time.Duration {
+	timer, err := time.ParseDuration(os.Getenv("TIME_BETWEEN_CHECKS"))
+
+	if err != nil {
+		timer, _ = time.ParseDuration("10m")
+	}
+	fmt.Print(timer)
+	return timer
+}
+
+func makeReport(results chan checkResult) string {
 	var report string
 
-	for res := range resultChannel {
-		report += "#" + res.name + "\n"
+	for res := range results {
+		if res.prevFailed == res.failed {
+			continue
+		}
+		report += "# " + res.name + "\n"
 		if res.failed {
 			report += "**ERROR** \n"
 			if res.err != nil {
@@ -58,7 +76,7 @@ func main() {
 		report += "\n"
 	}
 	fmt.Print(report)
-	sendReport(report, &client)
+	return report
 }
 
 // Get file name from which read the instances to check

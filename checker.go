@@ -10,6 +10,7 @@ import (
 type checkResult struct {
 	name       string
 	failed     bool
+	prevFailed bool
 	statusCode int
 	wantStatus int
 	time       time.Duration
