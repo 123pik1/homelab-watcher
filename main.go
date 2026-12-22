@@ -58,6 +58,7 @@ func main() {
 		report += "\n"
 	}
 	fmt.Print(report)
+	sendReport(report, &client)
 }
 
 // Get file name from which read the instances to check
@@ -68,14 +69,6 @@ func getFileName(args []string) string {
 		return args[1]
 	}
 	return os.Getenv("CONFIG_FILE_NAME")
-}
-
-func getDcWebHook(args []string) string {
-	if len(args) > 2 {
-		return args[2]
-	}
-
-	return os.Getenv("DISCORD_WEBHOOK")
 }
 
 func help() {
