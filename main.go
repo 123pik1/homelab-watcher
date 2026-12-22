@@ -70,9 +70,17 @@ func getFileName(args []string) string {
 	return os.Getenv("FILE_NAME")
 }
 
+func getDcWebHook(args []string) string {
+	if len(args) > 2 {
+		return args[2]
+	}
+
+	return os.Getenv("DISCORD_WEBHOOK")
+}
+
 func help() {
 	fmt.Print("Hello in web status checker\n")
 	fmt.Print("How to run it?\n")
-	fmt.Print("Default command is: \n program <FILE_NAME> <DISCORD_WEBHOOK>\n or the values are read from environmental variables\n")
+	fmt.Print("Default command is: \n program <FILE_NAME of config> <DISCORD_WEBHOOK>\n or the values are read from environmental variables\n")
 	fmt.Print("-h\t help\n")
 }
