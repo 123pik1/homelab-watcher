@@ -64,3 +64,8 @@ func getFileName(args []string) string {
 	}
 	return os.Getenv("FILE_NAME")
 }
+
+func help() {
+	fmt.Print("Hello in ")
+	fmt.Print("-h help")
+}

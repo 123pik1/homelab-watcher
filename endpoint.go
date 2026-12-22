@@ -6,8 +6,8 @@ import (
 
 type endpoint struct {
 	Name       string        `yaml:"name"`
-	ItemURL    string        `yaml: "url"`
-	WantStatus int           `yaml:"want_status"`
+	ItemURL    string        `yaml:"url"`
+	WantStatus int           `yaml:"status"`
 	Timeout    time.Duration `yaml:"timeout"`
 }
 
