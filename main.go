@@ -10,6 +10,11 @@ import (
 
 func main() {
 
+	if len(os.Args) > 1 && os.Args[1] == "-h" {
+		help()
+		return
+	}
+
 	file := getFileName(os.Args)
 
 	endpoints, err := loadEndpoints(file)
@@ -66,6 +71,8 @@ func getFileName(args []string) string {
 }
 
 func help() {
-	fmt.Print("Hello in ")
-	fmt.Print("-h help")
+	fmt.Print("Hello in web status checker\n")
+	fmt.Print("How to run it?\n")
+	fmt.Print("Default command is: \n program <FILE_NAME> <DISCORD_WEBHOOK>\n or the values are read from environmental variables\n")
+	fmt.Print("-h\t help\n")
 }
