@@ -1,15 +1,21 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"os"
+	"os/signal"
 	"strconv"
 	"sync"
+	"syscall"
 	"time"
 )
 
 func main() {
+
+	sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
 
 	if len(os.Args) > 1 && os.Args[1] == "-h" {
 		help()
@@ -27,11 +33,11 @@ func main() {
 
 	var client http.Client
 
-	runCheckCycle(endpoints, &client)
+	runCheckCycle(endpoints, &client, sigCtx)
 
 }
 
-func runCheckCycle(endps []endpoint, client *http.Client) {
+func runCheckCycle(endps []endpoint, client *http.Client, sigCtx context.Context) {
 	resultChannel := make(chan checkResult, len(endps))
 
 	var waiter sync.WaitGroup
@@ -40,12 +46,12 @@ func runCheckCycle(endps []endpoint, client *http.Client) {
 		waiter.Add(1)
 		fmt.Print(e.Name + "\n" + e.ItemURL + "\n" + strconv.Itoa(e.WantStatus) + "\n")
 		// There will be called of checker function
-		go checkURL(e, client, &waiter, resultChannel)
+		go checkURL(e, client, &waiter, resultChannel, sigCtx)
 	}
 	waiter.Wait()
 	close(resultChannel)
 	report := makeReport(resultChannel)
-	sendReport(report, client)
+	sendReport(report, client, sigCtx)
 }
 
 func getTimer() time.Duration {

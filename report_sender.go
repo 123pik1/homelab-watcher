@@ -25,7 +25,7 @@ func parseReport(report string) []reportMessage {
 	return messages
 }
 
-func sendReport(report string, client *http.Client) {
+func sendReport(report string, client *http.Client, programCtx context.Context) {
 	messages := parseReport(report)
 
 	dcWebhook := getDcWebHook(os.Args)
@@ -38,15 +38,15 @@ func sendReport(report string, client *http.Client) {
 			return
 		}
 
-		m.sendMessage(client, dcWebhook, parsed)
+		m.sendMessage(client, dcWebhook, parsed, programCtx)
 
 	}
 }
 
-func (reportMessage) sendMessage(client *http.Client, webhook string, parsedBytes io.Reader) {
+func (reportMessage) sendMessage(client *http.Client, webhook string, parsedBytes io.Reader, programCtx context.Context) {
 	t, _ := time.ParseDuration("10s")
 
-	ctx, cancel := context.WithTimeout(context.Background(), t)
+	ctx, cancel := context.WithTimeout(programCtx, t)
 	defer cancel()
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, webhook, parsedBytes)

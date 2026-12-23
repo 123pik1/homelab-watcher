@@ -17,11 +17,11 @@ type checkResult struct {
 	err        error
 }
 
-func checkURL(endpnt endpoint, client *http.Client, waiter *sync.WaitGroup, results chan<- checkResult) {
+func checkURL(endpnt endpoint, client *http.Client, waiter *sync.WaitGroup, results chan<- checkResult, sigCtx context.Context) {
 	defer waiter.Done()
 	result := checkResult{name: endpnt.Name, failed: true, statusCode: 0, time: 0, err: nil, wantStatus: endpnt.WantStatus}
 
-	ctx, cancel := context.WithTimeout(context.Background(), endpnt.Timeout)
+	ctx, cancel := context.WithTimeout(sigCtx, endpnt.Timeout)
 	defer cancel()
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpnt.ItemURL, nil)
