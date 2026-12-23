@@ -14,6 +14,7 @@ import (
 
 func main() {
 
+	// Context is important for gracefull ending f.e. http requests
 	sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -33,8 +34,18 @@ func main() {
 
 	var client http.Client
 
-	runCheckCycle(endpoints, &client, sigCtx)
+	t := getTimer()
 
+	ticker := time.NewTicker(t)
+
+	for true {
+		select {
+		case <-ticker.C:
+			runCheckCycle(endpoints, &client, sigCtx)
+		case <-sigCtx.Done():
+			return
+		}
+	}
 }
 
 func runCheckCycle(endps []endpoint, client *http.Client, sigCtx context.Context) {
