@@ -22,25 +22,30 @@ func main() {
 
 	if err != nil {
 		fmt.Print("Error reading the file: " + file + "\n")
-		return
+		os.Exit(1)
 	}
 
 	var client http.Client
 
-	resultChannel := make(chan checkResult, len(endpoints))
+	runCheckCycle(endpoints, &client)
+
+}
+
+func runCheckCycle(endps []endpoint, client *http.Client) {
+	resultChannel := make(chan checkResult, len(endps))
 
 	var waiter sync.WaitGroup
 
-	for _, e := range endpoints {
+	for _, e := range endps {
 		waiter.Add(1)
 		fmt.Print(e.Name + "\n" + e.ItemURL + "\n" + strconv.Itoa(e.WantStatus) + "\n")
 		// There will be called of checker function
-		go checkURL(e, &client, &waiter, resultChannel)
+		go checkURL(e, client, &waiter, resultChannel)
 	}
 	waiter.Wait()
 	close(resultChannel)
 	report := makeReport(resultChannel)
-	sendReport(report, &client)
+	sendReport(report, client)
 }
 
 func getTimer() time.Duration {
