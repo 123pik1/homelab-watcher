@@ -34,11 +34,12 @@ func main() {
 
 	var client http.Client
 
-	t := getTimer()
+	ticker := setTimer()
+	defer ticker.Stop()
 
-	ticker := time.NewTicker(t)
+	runCheckCycle(endpoints, &client, sigCtx)
 
-	for true {
+	for {
 		select {
 		case <-ticker.C:
 			runCheckCycle(endpoints, &client, sigCtx)
@@ -53,32 +54,41 @@ func runCheckCycle(endps []endpoint, client *http.Client, sigCtx context.Context
 
 	var waiter sync.WaitGroup
 
-	for _, e := range endps {
+	for i, e := range endps {
 		waiter.Add(1)
 		fmt.Print(e.Name + "\n" + e.ItemURL + "\n" + strconv.Itoa(e.WantStatus) + "\n")
 		// There will be called of checker function
-		go checkURL(e, client, &waiter, resultChannel, sigCtx)
+		go checkURL(e, client, &waiter, resultChannel, sigCtx, i)
 	}
 	waiter.Wait()
 	close(resultChannel)
-	report := makeReport(resultChannel)
-	sendReport(report, client, sigCtx)
+
+	var results []checkResult
+
+	for r := range resultChannel {
+		endps[r.endpIndex].lastStateFailed = r.failed
+		results = append(results, r)
+	}
+
+	report := makeReport(results)
+	if report != "" {
+		sendReport(report, client, sigCtx)
+	}
 }
 
-func getTimer() time.Duration {
+func setTimer() *time.Ticker {
 	timer, err := time.ParseDuration(os.Getenv("TIME_BETWEEN_CHECKS"))
 
-	if err != nil {
-		timer, _ = time.ParseDuration("10m")
+	if err != nil || timer <= 0 {
+		timer = 10 * time.Minute
 	}
-	fmt.Print(timer)
-	return timer
+	return time.NewTicker(timer)
 }
 
-func makeReport(results chan checkResult) string {
+func makeReport(results []checkResult) string {
 	var report string
 
-	for res := range results {
+	for _, res := range results {
 		if res.prevFailed == res.failed {
 			continue
 		}
@@ -89,7 +99,7 @@ func makeReport(results chan checkResult) string {
 				report += "with text " + res.err.Error() + "\n"
 			}
 		} else {
-			report += "**SUCCEDED** "
+			report += "**SUCCEEDED** "
 		}
 		report += "Got " + strconv.Itoa(res.statusCode) + " for wanted " + strconv.Itoa(res.wantStatus) + "\n"
 
@@ -114,6 +124,6 @@ func getFileName(args []string) string {
 func help() {
 	fmt.Print("Hello in web status checker\n")
 	fmt.Print("How to run it?\n")
-	fmt.Print("Default command is: \n program <FILE_NAME of config> <DISCORD_WEBHOOK>\n or the values are read from environmental variables\n")
+	fmt.Print("Default command is: \n program <FILE_NAME of config>\n or the values are read from environmental variables\n")
 	fmt.Print("-h\t help\n")
 }

@@ -8,6 +8,7 @@ import (
 )
 
 type checkResult struct {
+	endpIndex  int
 	name       string
 	failed     bool
 	prevFailed bool
@@ -17,9 +18,9 @@ type checkResult struct {
 	err        error
 }
 
-func checkURL(endpnt endpoint, client *http.Client, waiter *sync.WaitGroup, results chan<- checkResult, sigCtx context.Context) {
+func checkURL(endpnt endpoint, client *http.Client, waiter *sync.WaitGroup, results chan<- checkResult, sigCtx context.Context, endpIndex int) {
 	defer waiter.Done()
-	result := checkResult{name: endpnt.Name, failed: true, statusCode: 0, time: 0, err: nil, wantStatus: endpnt.WantStatus}
+	result := checkResult{name: endpnt.Name, failed: true, statusCode: 0, time: 0, err: nil, wantStatus: endpnt.WantStatus, prevFailed: endpnt.lastStateFailed, endpIndex: endpIndex}
 
 	ctx, cancel := context.WithTimeout(sigCtx, endpnt.Timeout)
 	defer cancel()
@@ -35,6 +36,12 @@ func checkURL(endpnt endpoint, client *http.Client, waiter *sync.WaitGroup, resu
 	resp, err := client.Do(req)
 	duration := time.Since(timer)
 
+	defer resp.Body.Close()
+
+	if sigCtx.Err() != nil {
+		return
+	}
+
 	result.time = duration
 
 	if err != nil {
@@ -42,8 +49,6 @@ func checkURL(endpnt endpoint, client *http.Client, waiter *sync.WaitGroup, resu
 		results <- result
 		return
 	}
-
-	defer resp.Body.Close()
 
 	result.failed = !endpnt.validateStatus(resp.StatusCode)
 	result.statusCode = resp.StatusCode
