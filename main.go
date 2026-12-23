@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
@@ -13,6 +14,8 @@ import (
 )
 
 func main() {
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	slog.SetDefault(logger)
 
 	// Context is important for gracefull ending f.e. http requests
 	sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -28,7 +31,7 @@ func main() {
 	endpoints, err := loadEndpoints(file)
 
 	if err != nil {
-		fmt.Print("Error reading the file: " + file + "\n")
+		slog.Error("Error reading the file " + file + " " + err.Error())
 		os.Exit(1)
 	}
 
@@ -56,7 +59,7 @@ func runCheckCycle(endps []endpoint, client *http.Client, sigCtx context.Context
 
 	for i, e := range endps {
 		waiter.Add(1)
-		fmt.Print(e.Name + "\n" + e.ItemURL + "\n" + strconv.Itoa(e.WantStatus) + "\n")
+		slog.Info(e.Name + "\n" + e.ItemURL + "\n" + strconv.Itoa(e.WantStatus) + "\n")
 		// There will be called of checker function
 		go checkURL(e, client, &waiter, resultChannel, sigCtx, i)
 	}
@@ -107,7 +110,6 @@ func makeReport(results []checkResult) string {
 
 		report += "\n"
 	}
-	fmt.Print(report)
 	return report
 }
 
@@ -122,8 +124,8 @@ func getFileName(args []string) string {
 }
 
 func help() {
-	fmt.Print("Hello in web status checker\n")
-	fmt.Print("How to run it?\n")
-	fmt.Print("Default command is: \n program <FILE_NAME of config>\n or the values are read from environmental variables\n")
-	fmt.Print("-h\t help\n")
+	fmt.Println("Hello in web status checker")
+	fmt.Println("How to run it?")
+	fmt.Println("Default command is: \n program <FILE_NAME of config>\n or the values are read from environmental variables")
+	fmt.Println("-h\t help")
 }

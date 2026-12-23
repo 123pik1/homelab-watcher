@@ -1,7 +1,7 @@
 package main
 
 import (
-	"fmt"
+	"log/slog"
 	"os"
 
 	"gopkg.in/yaml.v3"
@@ -15,7 +15,7 @@ func loadEndpoints(path string) ([]endpoint, error) {
 	bytes, err := os.ReadFile(path)
 
 	if err != nil {
-		fmt.Print("Error reading a file: " + err.Error())
+		slog.Error("Error reading a file: " + err.Error())
 		return nil, err
 	}
 	var endpoints allEndpoints
@@ -23,7 +23,7 @@ func loadEndpoints(path string) ([]endpoint, error) {
 	err = yaml.Unmarshal(bytes, &endpoints)
 
 	if err != nil {
-		fmt.Print("Error parsing a file: " + err.Error())
+		slog.Error("Error parsing a file: " + err.Error())
 		return nil, err
 	}
 

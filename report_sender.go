@@ -4,10 +4,11 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"os"
+	"strconv"
 	"time"
 )
 
@@ -34,7 +35,7 @@ func sendReport(report string, client *http.Client, programCtx context.Context) 
 		parsed, err := parseMessage(m)
 
 		if err != nil {
-			fmt.Print("Error parsing message to Discord: " + err.Error())
+			slog.Error("Error parsing message to Discord: " + err.Error())
 			return
 		}
 
@@ -52,7 +53,7 @@ func (reportMessage) sendMessage(client *http.Client, webhook string, parsedByte
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, webhook, parsedBytes)
 
 	if err != nil {
-		fmt.Print(err.Error())
+		slog.Error(err.Error())
 		return
 	}
 
@@ -61,19 +62,19 @@ func (reportMessage) sendMessage(client *http.Client, webhook string, parsedByte
 	resp, err := client.Do(req)
 
 	if err != nil {
-		fmt.Print(err.Error())
+		slog.Error(err.Error())
 		return
 	}
 
 	if resp.StatusCode >= 400 {
-		fmt.Print(resp.StatusCode)
+		slog.Error(strconv.Itoa(resp.StatusCode))
 		return
 	}
 
 	defer resp.Body.Close()
 
 	if resp.StatusCode == 204 {
-		fmt.Print("Report sent")
+		slog.Info("Report sent")
 	}
 
 }
