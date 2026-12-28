@@ -59,7 +59,11 @@ func runCheckCycle(endps []endpoint, client *http.Client, sigCtx context.Context
 
 	for i, e := range endps {
 		waiter.Add(1)
-		slog.Info(e.Name + "\n" + e.ItemURL + "\n" + strconv.Itoa(e.WantStatus) + "\n")
+		slog.Info("checking endpoint",
+			"name", e.Name,
+			"url", e.ItemURL,
+			"want_status", e.WantStatus,
+		)
 		// There will be called of checker function
 		go checkURL(e, client, &waiter, resultChannel, sigCtx, i)
 	}

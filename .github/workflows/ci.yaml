@@ -1,0 +1,28 @@
+name: Run tests on integration
+on:
+  push:
+    branches: ["main", "devel"]
+  pull_request:
+    branches: ["main"]
+  # Avaliable to run by hand
+  workflow_dispatch: 
+
+
+jobs:
+  tests:
+    name: Build and tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download code from repo
+        uses: actions/checkout@v4
+
+      - name: Installation of go runtime
+        uses: actions/setup-go@v5
+        with: 
+          go-version-file: go.mod
+
+      - name: Installation of go libraries and running tests
+        run: |
+          go mod download
+          go test -race ./...
