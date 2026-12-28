@@ -66,12 +66,12 @@ func (reportMessage) sendMessage(client *http.Client, webhook string, parsedByte
 		return
 	}
 
+	defer resp.Body.Close()
+
 	if resp.StatusCode >= 400 {
-		slog.Error(strconv.Itoa(resp.StatusCode))
+		slog.Error("Status code: " + strconv.Itoa(resp.StatusCode))
 		return
 	}
-
-	defer resp.Body.Close()
 
 	if resp.StatusCode == 204 {
 		slog.Info("Report sent")
