@@ -36,17 +36,16 @@ func checkURL(endpnt endpoint, client *http.Client, waiter *sync.WaitGroup, resu
 	resp, err := client.Do(req)
 	duration := time.Since(timer)
 
-	defer resp.Body.Close()
-
-	if sigCtx.Err() != nil {
-		return
-	}
-
 	result.time = duration
 
 	if err != nil {
 		result.err = err
 		results <- result
+		return
+	}
+	defer resp.Body.Close()
+
+	if sigCtx.Err() != nil {
 		return
 	}
 

@@ -83,6 +83,7 @@ func setTimer() *time.Ticker {
 	timer, err := time.ParseDuration(os.Getenv("TIME_BETWEEN_CHECKS"))
 
 	if err != nil || timer <= 0 {
+		slog.Warn("Fallback to default value of time between checks")
 		timer = 10 * time.Minute
 	}
 	return time.NewTicker(timer)
